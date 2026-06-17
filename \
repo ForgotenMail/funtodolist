@@ -1,0 +1,108 @@
+import psycopg
+from psycopg import errors
+
+
+with psycopg.connect("dbname=liam user=liam") as conn:
+
+    # Open a cursor to perform database operations
+    with conn.cursor() as cur:
+
+        # Execute a command: this creates a new table
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS task (
+                task_name text PRIMARY KEY,
+                completed BOOLEAN DEFAULT FALSE,
+                assigned_to TEXT DEFAULT 'No one'
+                )
+            """)
+            
+            
+def main():
+    print("Hello Traveler to my mysterious board of tasks, you can use this magical tablet for reasons if you please!")
+    while True:
+        response = input("Do you wish to proceed? y/n")
+        if response != "y" and response != "n":
+            print("You have bad english and listening! Try again fool!")
+        elif response == "y":
+            print("Alright then... ONWARD!")
+            break
+        elif response == "n":
+            print("You.... are a boomer ig")
+            return
+    tasks = get_all()
+    if tasks == "":
+        print("You have no tasks.. either ya productive or you are new!")
+
+    print(f"HERE ARE ALL YOUR TASKS TRAVELER!\n {tasks}")
+
+    response = input("Would you like to create some tasks? y/n")
+
+    while True:
+        response = input("Do you wish to proceed? y/n")
+        if response != "y" and response != "n":
+            print("You have bad english and listening! Try again fool!")
+        elif response == "y":
+            print("Alright then... ONWARD!")
+            break
+        else:
+            print("Then why are you here my dude, if you truly with to exit press ctrl+c ")
+
+    task_name = input("WHAT IS THE NAME OF YOUR TASK!")
+
+def get_all():
+    
+
+    with psycopg.connect("dbname=liam user=liam") as conn:
+
+        # Open a cursor to perform database operations
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT * FROM task"
+            )
+        print("all_rows")
+
+def add_element(task_name):
+
+
+    try:
+
+        with psycopg.connect("dbname=liam user=liam") as conn:
+
+            # Open a cursor to perform database operations
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO task (task_name) VALUES (%s)",
+                    (task_name,)
+                )
+    except errors.UniqueViolation:
+        return
+    except psycopg.Error:
+        return
+
+
+
+def delete_element(task_name):
+
+    with psycopg.connect("dbname=liam user=liam") as conn:
+
+        # Open a cursor to perform database operations
+        with conn.cursor() as cur:
+            cur.execute(
+                       " DELETE FROM task WHERE task_name = %s;",
+                        
+                        (task_name,)
+                        )
+
+
+def checkedOff(task_name):
+
+    with psycopg.connect("dbname=liam user=liam") as conn:
+
+        # Open a cursor to perform database operations
+        with conn.cursor() as cur:
+            cur.execute(
+                       " UPDATE task SET completed = NOT completed WHERE task_name = %s;",
+                        
+                        (task_name,)
+                        )
+
